@@ -2,6 +2,8 @@
 
 Analysis of **150,000 Uber bookings in Delhi NCR (Jan to Dec 2025)**: booking performance, revenue, vehicle mix, cancellations, peak hours and payments. Delivered as a Power BI report, a responsive web dashboard (`web/index.html`) and a reproducible Python analysis.
 
+# http://localhost:8000/web/index.html
+
 ![Dashboard](docs/dashboard.png)
 
 ## 📁 Repository structure
@@ -59,7 +61,5 @@ Open `powerbi/power_bi_uber.pbix` in Power BI Desktop; the data source path may 
 ## 🧰 Tech
 Power BI, DAX, Python (pandas), HTML/CSS/JS, Chart.js.
 
-## 👩‍💻 Developed By
-**D. Aarti**
 
 ⭐ If you find this project useful, feel free to star the repository and share feedback.
