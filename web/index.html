@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Uber Ride Analytics Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--tx:#111;--mu:#6b6b6b;--bd:#e4e4e0;--ac:#111;--g:#1a9d5c;--r:#d8403a;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e0e;--card:#1a1a1a;--tx:#f3f3f3;--mu:#9a9a9a;--bd:#2c2c2c;--ac:#fff}}
+:root[data-theme=dark]{--bg:#0e0e0e;--card:#1a1a1a;--tx:#f3f3f3;--mu:#9a9a9a;--bd:#2c2c2c;--ac:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,Arial,sans-serif;font-size:14px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;flex-wrap:wrap;gap:10px}
+h1{font-size:22px;margin:0}h1 span{color:var(--mu);font-weight:400;font-size:13px;display:block;margin-top:4px}
+button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+button.on{background:var(--ac);color:var(--bg)}
+main{padding:0 24px 32px;max-width:1280px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+.k,.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.k small{color:var(--mu);font-size:12px}.k b{display:block;font-size:24px;margin-top:6px}.k i{font-style:normal;font-size:12px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.c h3{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.box{position:relative;height:250px}
+h2{font-size:17px;margin:18px 0 12px}h2 small{color:var(--mu);font-weight:400;font-size:12px;margin-left:8px}a{color:var(--tx)}.note{color:var(--mu);font-size:12px;margin:0 0 10px}.tg{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd)}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:500}.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ins div{border-left:3px solid var(--ac);padding:4px 12px;color:var(--mu)}.ins b{color:var(--tx);display:block;margin-bottom:2px}
+@media(max-width:860px){.s4,.s6,.s8{grid-column:span 12}main,header{padding-left:14px;padding-right:14px}}
+</style></head><body>
+<header><h1>Uber Ride Booking &amp; Business Performance<span id="rng"></span></h1>
+<button id="th">Toggle theme</button></header>
+<main><h2>India ride-hailing market <small>public data, 2025–26 · sources listed below</small></h2>
+<div class="kpis">
+<div class="k"><small>Rapido monthly users</small><b>73.96 M</b><i>Jan–Feb 2026 (Sensor Tower)</i></div>
+<div class="k"><small>Uber monthly users</small><b>39.05 M</b><i>Jan–Feb 2026</i></div>
+<div class="k"><small>Ola monthly users</small><b>28.15 M</b><i>Jan–Feb 2026</i></div>
+<div class="k"><small>Rapido user growth</small><b>42 M → 74 M</b><i>Feb 2025 → Feb 2026</i></div>
+<div class="k"><small>Uber India capital infusion</small><b>₹2,921 Cr</b><i>to counter Rapido</i></div>
+<div class="k"><small>Porter (trucks/logistics)</small><b>₹4,306 Cr</b><i>FY25 operating income, +58%</i></div></div>
+<div class="grid" style="margin-bottom:12px">
+<div class="c s4"><h3>Monthly active users (M)</h3><div class="box"><canvas id="m1"></canvas></div></div>
+<div class="c s4"><h3>Share of all rides (approx.)</h3><div class="box"><canvas id="m2"></canvas></div></div>
+<div class="c s4"><h3>Four-wheeler share (approx.)</h3><div class="box"><canvas id="m3"></canvas></div></div>
+<div class="c s6"><h3>Operating revenue FY24 vs FY25 (₹ Cr)</h3><div class="box"><canvas id="m4"></canvas></div></div>
+<div class="c s6"><h3>Segment leaders</h3><table><tr><th>Segment</th><th>Leader</th><th>Share</th></tr>
+<tr><td>All rides</td><td>Rapido, then Uber</td><td>~50% / ~40%</td></tr>
+<tr><td>Bike &amp; three-wheeler</td><td>Rapido</td><td>65%+</td></tr>
+<tr><td>Four-wheeler cabs</td><td>Uber, then Ola</td><td>~45% / 25–30%</td></tr>
+<tr><td>Truck &amp; intracity logistics</td><td>Porter (revenue only)</td><td>no share data found</td></tr></table>
+<p class="note">FY25: Rapido revenue ₹934 Cr, loss ₹258 Cr. Ola Consumer revenue ₹1,171 Cr (−42%), loss ₹662 Cr. Uber India ride-hailing segment revenue ₹88 Cr (−89%), a reporting shift, not a collapse in rides.</p></div>
+<div class="c s12"><h3>Data notes &amp; sources</h3>
+<p class="note">Market shares are media and analyst estimates, not audited, and they differ: one report (MarqStats) gives Uber ~50%, Ola ~34%, Rapido ~14% on a different basis. Ranges are plotted at their midpoint (Ola 27.5%) or floor (Rapido 20%+). Rapido FY25 revenue is reported as ₹910–934 Cr. No source found for truck-booking share on ride apps, so Truck is shown only through Porter's revenue. The "Others" slice is the remainder to 100%.</p>
+<p class="note"><a href="https://desifounder.com/articles/ride-hailing-apps-market-share-in-india">Sensor Tower MAU (Desifounder)</a> · <a href="https://entrackr.com/news/uber-pumps-rs-3000-cr-in-india-to-compete-new-leader-rapido-11158417">Entrackr, Uber vs Rapido shares</a> · <a href="https://www.whalesbook.com/news/English/transportation/Ola-Consumers-FY25-Revenue-Plummets-42percent-Amid-Fierce-Competition/69fca631fba933f42cc60d92">Ola &amp; Rapido FY25</a> · <a href="https://www.business-standard.com/amp/companies/news/rapido-cuts-losses-from-rs-675-cr-to-rs-370-cr-in-fy24-revenue-rises-46-124111501219_1.html">Rapido FY24</a> · <a href="https://en.wikipedia.org/wiki/Porter_(company)">Porter</a> · <a href="https://ascendants.in/business-stories/rapido-overtakes-uber-ola-india-ride-hailing-market/">Rapido user growth</a> · <a href="https://marqstats.com/reports/india-electric-taxi-ride-hailing-market/">MarqStats (differing estimate)</a></p></div></div>
+<h2>Uber Delhi NCR booking analysis <small>150,000 bookings · Jan–Dec 2025 · from uber.xlsx</small></h2>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="c s8"><h3>Monthly trend <span><button class="on" data-m="b">Bookings</button> <button data-m="r">Revenue</button></span></h3><div class="box"><canvas id="ch1"></canvas></div></div>
+<div class="c s4"><h3>Booking status</h3><div class="box"><canvas id="ch2"></canvas></div></div>
+<div class="c s6"><h3>Bookings by hour of day</h3><div class="box"><canvas id="ch3"></canvas></div></div>
+<div class="c s6"><h3>Revenue by vehicle type (₹ M)</h3><div class="box"><canvas id="ch4"></canvas></div></div>
+<div class="c s4"><h3>Payment method</h3><div class="box"><canvas id="ch5"></canvas></div></div>
+<div class="c s4"><h3>Why customers cancel</h3><div class="box"><canvas id="ch6"></canvas></div></div>
+<div class="c s4"><h3>Why drivers cancel</h3><div class="box"><canvas id="ch7"></canvas></div></div>
+<div class="c s12"><h3>Key insights &amp; recommendations</h3><div class="ins" id="ins"></div></div>
+</div></main>
+<script>
+const D={"kpi": {"total": 150000, "completed": 93000, "cust_cancel": 10500, "drv_cancel": 27000, "nodrv": 10500, "incomplete": 9000, "revenue": 47260574.0, "avg_val": 508.17821505376344, "avg_dist": 26.00049290322581, "drat": 4.23099247311828, "crat": 4.404583870967742, "start": "2025-01-01", "end": "2025-12-30"}, "status": {"Completed": 93000, "Cancelled by Driver": 27000, "Cancelled by Customer": 10500, "No Driver Found": 10500, "Incomplete": 9000}, "month": {"l": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"], "b": [13245, 11543, 12719, 12199, 12778, 12440, 12897, 12636, 12248, 12651, 12394, 12250], "r": [4104741.0, 3653416.0, 4174900.0, 3885255.0, 3935207.0, 3964298.0, 3961939.0, 3867753.0, 3820536.0, 4008403.0, 3938458.0, 3945668.0], "ok": [8189, 7130, 7954, 7632, 7905, 7757, 7926, 7780, 7542, 7905, 7659, 7621]}, "veh": {"b": [37419, 29806, 27141, 22517, 18111, 10557, 4449], "r": [11727615.0, 9411418.0, 8538560.0, 7144913.0, 5733655.0, 3298157.0, 1406256.0], "ok": [23155, 18549, 16676, 14034, 11252, 6551, 2783], "av": [506.48, 507.38, 512.03, 509.11, 509.57, 503.46, 505.3], "rt": [4.4, 4.4, 4.41, 4.4, 4.4, 4.4, 4.4], "sr": [61.88, 62.23, 61.44, 62.33, 62.13, 62.05, 62.55], "l": ["Auto", "Go Mini", "Go Sedan", "Bike", "Premier Sedan", "eBike", "Uber XL"]}, "hour": {"l": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], "b": [1373, 1360, 1339, 1383, 1321, 2786, 4160, 5450, 6861, 8234, 9577, 8390, 7006, 5470, 7031, 8202, 9633, 11044, 12397, 11047, 9630, 8103, 5441, 2762]}, "dow": [21274, 21746, 21337, 21526, 21100, 21384, 21633], "pay": {"UPI": 41834, "Cash": 23114, "Uber Wallet": 11206, "Credit Card": 9320, "Debit Card": 7526}, "pick": {"Khandsa": 949, "Barakhamba Road": 946, "Saket": 931, "Badarpur": 921, "Pragati Maidan": 920, "Madipur": 919, "AIIMS": 918, "Mehrauli": 915}, "drop": {"Ashram": 936, "Basai Dhankot": 917, "Lok Kalyan Marg": 916, "Narsinghpur": 913, "Kalkaji": 912, "Cyber Hub": 912, "Kashmere Gate ISBT": 909, "Udyog Vihar": 906}, "cc": {"Wrong Address": 2362, "Change of plans": 2353, "Driver is not moving towards pickup location": 2335, "Driver asked to cancel": 2295, "AC is not working": 1155}, "dc": {"Customer related issue": 6837, "The customer was coughing/sick": 6751, "Personal & Car related issues": 6726, "More than permitted people in there": 6686}, "inc": {"Customer Demand": 3040, "Vehicle Breakdown": 3012, "Other Issue": 2948}};const K=D.kpi,f=n=>n.toLocaleString('en-IN',{maximumFractionDigits:0});
+const sr=K.completed/K.total*100,lost=(K.total-K.completed)*K.avg_val;
+document.getElementById('rng').textContent=K.start+' to '+K.end+' · Delhi NCR · '+f(K.total)+' bookings';
+const kp=[['Total bookings',f(K.total),'12 months'],['Completed',f(K.completed),sr.toFixed(1)+'% success'],['Revenue','₹'+(K.revenue/1e6).toFixed(1)+' M','completed rides'],['Avg booking value','₹'+f(K.avg_val),K.avg_dist.toFixed(1)+' km avg'],['Driver cancellations',f(K.drv_cancel),(K.drv_cancel/K.total*100).toFixed(1)+'% of bookings'],['Customer rating',K.crat.toFixed(2)+' ★','driver '+K.drat.toFixed(2)+' ★']];
+document.getElementById('kpis').innerHTML=kp.map(k=>`<div class="k"><small>${k[0]}</small><b>${k[1]}</b><i>${k[2]}</i></div>`).join('');
+const pal=['#111111','#1a9d5c','#276ef1','#e8a317','#d8403a','#8e5bd6','#7a7a7a'];
+const css=getComputedStyle(document.documentElement);let charts=[];
+function mk(id,cfg){const c=new Chart(document.getElementById(id),cfg);charts.push(c);return c}
+const base=(x)=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:!!x,position:'bottom',labels:{boxWidth:10}}},scales:x?{}:{y:{grid:{color:'rgba(128,128,128,.15)'}},x:{grid:{display:false}}}});
+const mn=D.month.l.map(m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5)-1]);
+const c1=mk('ch1',{type:'line',data:{labels:mn,datasets:[{data:D.month.b,borderColor:'#276ef1',backgroundColor:'rgba(39,110,241,.12)',fill:true,tension:.3}]},options:base()});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');c1.data.datasets[0].data=D.month[b.dataset.m];c1.update()});
+const st=Object.entries(D.status);
+mk('ch2',{type:'doughnut',data:{labels:st.map(s=>s[0]),datasets:[{data:st.map(s=>s[1]),backgroundColor:['#1a9d5c','#d8403a','#e8a317','#7a7a7a','#276ef1'],borderWidth:0}]},options:{...base(1),cutout:'62%'}});
+const mx=Math.max(...D.hour.b);
+mk('ch3',{type:'bar',data:{labels:D.hour.l.map(h=>h+':00'),datasets:[{data:D.hour.b,backgroundColor:D.hour.b.map(v=>v>mx*.8?'#d8403a':'#276ef1'),borderRadius:3}]},options:base()});
+mk('ch4',{type:'bar',data:{labels:D.veh.l,datasets:[{data:D.veh.r.map(v=>+(v/1e6).toFixed(2)),backgroundColor:'#111',borderRadius:4}]},options:{...base(),indexAxis:'y'}});
+const dn=(id,o)=>{const e=Object.entries(o);mk(id,{type:'doughnut',data:{labels:e.map(x=>x[0]),datasets:[{data:e.map(x=>x[1]),backgroundColor:pal,borderWidth:0}]},options:{...base(1),cutout:'55%'}})};
+dn('ch5',D.pay);dn('ch6',D.cc);dn('ch7',D.dc);
+const bc=['#276ef1','#111111','#1a9d5c','#e8a317'];
+mk('m1',{type:'bar',data:{labels:['Rapido','Uber','Ola'],datasets:[{data:[73.96,39.05,28.15],backgroundColor:['#e8a317','#111111','#1a9d5c'],borderRadius:4}]},options:base()});
+const dm=(id,l,v,c)=>mk(id,{type:'doughnut',data:{labels:l,datasets:[{data:v,backgroundColor:c,borderWidth:0}]},options:{...base(1),cutout:'58%'}});
+dm('m2',['Rapido ~50%','Uber ~40%','Others (remainder)'],[50,40,10],['#e8a317','#111111','#9a9a9a']);
+dm('m3',['Uber ~45%','Ola 25–30% (mid)','Rapido 20%+ (floor)'],[45,27.5,20],['#111111','#1a9d5c','#e8a317']);
+mk('m4',{type:'bar',data:{labels:['Rapido','Ola Consumer'],datasets:[{label:'FY24',data:[648,2012],backgroundColor:'#9a9a9a',borderRadius:4},{label:'FY25',data:[934,1171],backgroundColor:'#276ef1',borderRadius:4}]},options:base(1)});
+const topV=D.veh.l[0];
+document.getElementById('ins').innerHTML=[
+['Driver cancellations are the biggest leak',`${(K.drv_cancel/K.total*100).toFixed(0)}% of all bookings (${f(K.drv_cancel)}) are cancelled by drivers, 2.6x customer cancellations. Reasons are spread evenly, so rules and driver incentives matter more than one fix.`],
+['≈₹'+(lost/1e6).toFixed(0)+' M revenue not realised',`Only ${sr.toFixed(0)}% of bookings complete. Each point of success rate is worth about ₹${(K.total*.01*K.avg_val/1e6).toFixed(2)} M a year at the current average value.`],
+['Two daily peaks: 10:00 and 18:00','Evening is the strongest (about 12.4k bookings at 18:00). Align driver supply and surge incentives with 9–11 and 16–20.'],
+['Auto leads revenue',`${topV} earns ₹${(D.veh.r[0]/1e6).toFixed(1)} M (${(D.veh.r[0]/K.revenue*100).toFixed(0)}% of revenue). Value per ride (~₹${f(K.avg_val)}) and success rate (~62%) are nearly identical across vehicles.`],
+['Digital payments dominate',`UPI is ${(D.pay.UPI/K.completed*100).toFixed(0)}% of completed rides, cash ${(D.pay.Cash/K.completed*100).toFixed(0)}%. Push wallet/UPI offers to shrink cash handling.`],
+['Demand is flat across the year and week','Jan peaks, Feb dips (shorter month). No seasonality or weekday effect, so growth must come from conversion, not timing.']
+].map(i=>`<div><b>${i[0]}</b>${i[1]}</div>`).join('');
+document.getElementById('th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
+</script></body></html>
